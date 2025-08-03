@@ -1,29 +1,17 @@
-FROM python:3.13-slim AS builder
-RUN mkdir /app
+FROM python:3.10-slim
+
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1 
-RUN pip install --upgrade pip 
-COPY requirements.txt  /app/
+
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    gcc \
+    gettext \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-FROM python:3.13-slim
- 
-RUN useradd -m -r appuser && \
-   mkdir /app && \
-   chown -R appuser /app
 
-COPY --from=builder /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
-COPY --from=builder /usr/local/bin/ /usr/local/bin/
+COPY . .
 
-WORKDIR /app
-COPY --chown=appuser:appuser . .
-
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1 
-
-USER appuser
-
-RUN python manage.py collectstatic --noinput
-
-EXPOSE 8080
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "iocrm_project.wsgi:application"]
+CMD ["sh", "-c", "python manage.py migrate && gunicorn iocrm_project.wsgi:application --bind 0.0.0.0:8000"]

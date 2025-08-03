@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,8 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-jti$(oyab8f()7eiw$)ez1@5!$egy+$@c5hm0g_ss!-1e54tc%'
+# SECRET_KEY = 'django-insecure-jti$(oyab8f()7eiw$)ez1@5!$egy+$@c5hm0g_ss!-1e54tc%'
 # SECRET_KEY = os.environ.get("DJANGO_SECRET_KEYdjango-insecure-jti$(oyab8f()7eiw$)ez1@5!$egy+$@c5hm0g_ss!-1e54tc%")
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -83,15 +87,19 @@ WSGI_APPLICATION = 'iocrm_project.wsgi.application'
 DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.sqlite3",
-        # 'ENGINE': 'django.db.backends.{}'.format(
-        #     os.getenv('DATABASE_ENGINE', 'sqlite3')
-        #     ),
         'NAME': 'db.sqlite3',
-        # 'NAME': os.getenv('DATABASE_NAME', 'app'),
-        # 'USER': os.getenv('DATABASE_USERNAME', 'user'),
-        # 'PASSWORD': os.getenv('DATABASE_PASSWORD', 'password'),
-        # 'HOST': os.getenv('DATABASE_HOST', '127.0.0.1'),
-        # 'PORT': os.getenv('DATABASE_PORT', 5432),
+    }
+}
+
+DATABASES = {
+    'default': {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.getenv('POSTGRES_HOST', 'localhost'),
+        "PORT": os.getenv('POSTGRES_PORT', '5432'),
+        "USER": os.getenv('POSTGRES_USER', 'database'),
+        "PASSWORD": os.getenv('POSTGRES_PASSWORD', 'database'),
+        "HOST": os.getenv('POSTGRES_DB', 'db01'),
+        "ATOMIC_REQUESTS": True,
     }
 }
 
@@ -136,11 +144,12 @@ USE_TZ = True
 
 
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [ BASE_DIR / 'static' ]
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# STATICFILES_DIRS = [ BASE_DIR / 'static' ]
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
-MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
+
 
 STORAGES = {
     "default": {
@@ -156,4 +165,9 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
